@@ -20,6 +20,8 @@ codecs = ["R32G32B32A32_FLOAT", "R32G32B32A32_UINT", "R32G32B32A32_SINT",
 
 print(len(codecs))
 
-for codec in codecs:
-    Popen(f'texconv.exe -ft DDS -f {codec} fungus.png', SW_HIDE).wait()
-    shutil.move('fungus.DDS', f'out\\{codec}.dds')
+with open('conv.bat', 'w') as bat:
+
+    for codec in codecs:
+        bat.write(f'data\\texconv.exe -y -ft DDS -f {codec} data\\fungus.png\n')
+        bat.write(f'copy fungus.dds temp\\{codec}.dds\n')

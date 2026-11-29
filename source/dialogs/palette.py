@@ -1,37 +1,45 @@
 
 import numpy
 from random import randint
-from PyQt6.QtCore import QRect, QSize
+from PyQt6.QtCore import QRect, QSize, QCoreApplication
 from PyQt6.QtGui import QIcon, QFont, QColor, QPalette
-from PyQt6.QtWidgets import QDialog, QWidget, QPushButton, QSpinBox, QLabel, QLineEdit, QComboBox, QGridLayout, \
-    QVBoxLayout, QHBoxLayout, QFileDialog
+from PyQt6.QtWidgets import (
+    QDialog, 
+    QWidget, 
+    QPushButton, 
+    QSpinBox, 
+    QLabel, 
+    QLineEdit, 
+    QComboBox, 
+    QGridLayout, 
+    QVBoxLayout, 
+    QHBoxLayout, 
+    QFileDialog
+    )
+from source.translate import Locale
 
 
-class PaletteSelector(QDialog):
+class PaletteSelector(QDialog, Locale):
 
     def __init__(self):
         super().__init__()
         self.returned_palette = []
-        self.resize(490, 350)
+        self.setFixedSize(490, 350)
         self.palette_file = ''
-        self.setWindowTitle("Palette Selector")
         self.setWindowIcon(QIcon('./data/fungi.ico'))
         self.centralwidget = QWidget(self)
         self.font = QFont()
         self.font.setPointSize(8)
 
         self.select_btn = QPushButton(self.centralwidget)
-        self.select_btn.setText('Open Palette')
         self.select_btn.clicked.connect(self.open_palette)
 
         self.color_count_lbl = QLabel(self.centralwidget)
-        self.color_count_lbl.setText('Color count:')
 
         self.color_count = ProgressiveSpinBox(self.centralwidget)
         self.color_count.valueChanged.connect(self.show_palette)
 
         self.pal_offset_lbl = QLabel(self.centralwidget)
-        self.pal_offset_lbl.setText('Palette offset:')
 
         self.pal_offset = QSpinBox(self.centralwidget)
         self.pal_offset.setMinimum(0)
@@ -39,30 +47,36 @@ class PaletteSelector(QDialog):
         self.pal_offset.valueChanged.connect(self.show_palette)
 
         self.color_mode_lbl = QLabel(self.centralwidget)
-        self.color_mode_lbl.setText('Color mode:')
 
         self.color_mode = QComboBox(self.centralwidget)
         self.color_mode.addItems(['RGB', 'RBG', 'GBR', 'GRB', 'BRG', 'BGR'])
         self.color_mode.currentIndexChanged.connect(self.show_palette)
 
         self.action_lbl = QLabel(self.centralwidget)
-        self.action_lbl.setText('Actions with colors:')
 
         self.actions_value = QLineEdit(self.centralwidget)
         self.actions_value.textChanged.connect(self.show_palette)
 
         self.ok_btn = QPushButton(self.centralwidget)
         self.ok_btn.clicked.connect(lambda: self.set_palette(True))
-        self.ok_btn.setText('OK')
 
         self.cancel_btn = QPushButton(self.centralwidget)
         self.ok_btn.clicked.connect(lambda: self.set_palette(False))
-        self.cancel_btn.setText('CANCEL')
 
         positions = [x for x in range(10, 500, 30)]
-        gui_elements = [self.select_btn, self.color_count_lbl, self.color_count, self.pal_offset_lbl, self.pal_offset,
-                        self.color_mode_lbl, self.color_mode, self.action_lbl, self.actions_value, self.ok_btn,
-                        self.cancel_btn]
+        gui_elements = [
+            self.select_btn, 
+            self.color_count_lbl, 
+            self.color_count, 
+            self.pal_offset_lbl, 
+            self.pal_offset,
+            self.color_mode_lbl, 
+            self.color_mode, 
+            self.action_lbl, 
+            self.actions_value, 
+            self.ok_btn,
+            self.cancel_btn
+            ]
 
         for i, widget in enumerate(gui_elements):
             widget.setGeometry(QRect(10, positions[i], 120, 25))
@@ -95,9 +109,11 @@ class PaletteSelector(QDialog):
                 color = QColor(randint(0, 255), randint(0, 255), randint(0, 255))
                 square = ColorSquare(color)
                 self.grid_layout.addWidget(square, i, j)
+                
+        self.retranslateUi(self)
 
     def open_palette(self):
-        self.palette_file = QFileDialog.getOpenFileName(self, 'Open File')[0]
+        self.palette_file = QFileDialog.getOpenFileName(self, self.local.get('file_open', "OPEN FILE"))[0]
         self.show_palette()
 
     def show_palette(self):
@@ -156,6 +172,17 @@ class PaletteSelector(QDialog):
             with open('temp/palette.dat', 'wb') as p_file:
                 p_file.write(bytes(self.returned_palette))
 
+    def retranslateUi(self, PaletteSelector):
+        _translate = QCoreApplication.translate
+        self.setWindowTitle             (_translate("PaletteSelector", self.local.get("palette_selector",   "Palette Selector")))
+        self.select_btn.setText         (_translate("PaletteSelector", self.local.get("open_palette",       'Open Palette')))
+        self.color_count_lbl.setText    (_translate("PaletteSelector", self.local.get("color_count",        'Color count')))
+        self.pal_offset_lbl.setText     (_translate("PaletteSelector", self.local.get("palette_offset",     'Palette offset')))
+        self.color_mode_lbl.setText     (_translate("PaletteSelector", self.local.get("color_mod",          'Color mode')))
+        self.action_lbl.setText         (_translate("PaletteSelector", self.local.get("colors_actions",     'Actions with colors')))
+        self.ok_btn.setText             (_translate("PaletteSelector", self.local.get("ok",                 'OK')))
+        self.cancel_btn.setText         (_translate("PaletteSelector", self.local.get("cancel",             'Cancel')))
+        
 
 class ProgressiveSpinBox(QSpinBox):
 
